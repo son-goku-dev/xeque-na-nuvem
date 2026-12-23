@@ -113,8 +113,97 @@ background:rgba(255,255,255,.35);overflow:hidden}
 transition:width .2s ease}
 #nv-loading .nv-text{font-size:15px;font-weight:700;opacity:.95}
 </style>
+
+<style id="nv-gtm-style">
+#nv-consentimento{position:fixed;left:12px;right:12px;bottom:12px;z-index:9000;
+max-width:520px;margin:0 auto;background:#fff;color:#12314a;border-radius:18px;
+box-shadow:0 10px 30px rgba(18,49,74,.35);padding:12px 14px;
+font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+#nv-consentimento p{margin:0;font-size:14px;font-weight:600;line-height:1.4}
+#nv-consentimento .nv-acoes{display:flex;gap:10px}
+#nv-consentimento button{flex:1;min-height:48px;border:0;border-radius:999px;
+font:inherit;font-weight:800;cursor:pointer;padding:10px 16px}
+#nv-consentimento .nv-aceitar{background:#ff8a1e;color:#fff;box-shadow:0 4px 0 #e56f00}
+#nv-consentimento .nv-recusar{background:#eaf6fe;color:#12314a;box-shadow:0 4px 0 rgba(18,49,74,.35)}
+</style>
+
+<script id="nv-gtm">
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {
+  'ad_storage': 'denied',
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'analytics_storage': 'denied'
+});
+window.nuvemEvento = function (nome, dados) {
+  var evento = {event: nome};
+  if (typeof dados === 'string') {
+    try { dados = JSON.parse(dados); } catch (e) { dados = null; }
+  }
+  if (dados) { for (var k in dados) { evento[k] = dados[k]; } }
+  window.dataLayer.push(evento);
+};
+(function () {
+  var CHAVE = 'nv-consentimento-analytics';
+  var carregado = false;
+  var partes = window.location.pathname.split('/').filter(function (p) { return p; });
+  window.dataLayer.push({jogo_slug: partes.length ? partes[partes.length - 1] : ''});
+  function escolha() {
+    try { return window.localStorage.getItem(CHAVE); } catch (e) { return null; }
+  }
+  function carregarGTM() {
+    if (carregado) return;
+    carregado = true;
+    window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NF4V6H4D';
+    document.head.appendChild(s);
+  }
+  function fecharBanner() {
+    var b = document.getElementById('nv-consentimento');
+    if (b) b.remove();
+  }
+  function decidir(aceito) {
+    try { window.localStorage.setItem(CHAVE, aceito ? 'aceito' : 'recusado'); } catch (e) {}
+    gtag('consent', 'update', {'analytics_storage': aceito ? 'granted' : 'denied'});
+    if (aceito) carregarGTM();
+    fecharBanner();
+  }
+  function mostrarBanner() {
+    if (document.getElementById('nv-consentimento') || !document.body) return;
+    var banner = document.createElement('div');
+    banner.id = 'nv-consentimento';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', 'Consentimento de cookies de medição');
+    banner.innerHTML =
+      '<p>Cookies de medição para saber como o pessoal joga e melhorar os jogos. ' +
+      'Nada de anúncio.</p>' +
+      '<div class="nv-acoes">' +
+      '<button type="button" class="nv-aceitar">Aceitar</button>' +
+      '<button type="button" class="nv-recusar">Agora não</button>' +
+      '</div>';
+    document.body.appendChild(banner);
+    banner.querySelector('.nv-aceitar')
+      .addEventListener('click', function () { decidir(true); });
+    banner.querySelector('.nv-recusar')
+      .addEventListener('click', function () { decidir(false); });
+  }
+  window.nuvemReverConsentimento = mostrarBanner;
+  if (escolha() === 'aceito') {
+    gtag('consent', 'update', {'analytics_storage': 'granted'});
+    carregarGTM();
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!escolha()) mostrarBanner();
+  });
+})();
+</script>
 </head>
-	<body>
+	<body><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NF4V6H4D" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+
 <div id="nv-loading" role="status" aria-label="Carregando">
 <svg class="nv-cloud" width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
 <circle cx="110" cy="92" r="46" fill="#d9ebff"/>
